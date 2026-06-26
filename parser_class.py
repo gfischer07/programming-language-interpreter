@@ -158,14 +158,14 @@ class Parser():
     
     # Create and return an expression AST node
     def expression(self):
-        # if self.match(TokenType.PIPE): # check for a pipe token indicating a function
-        #     return self.function_()
-        # elif self.match(TokenType.LBRACKET): # check for a left bracket token indicating an array
-        #     return self.array()
-        # elif self.match(TokenType.TILDE): # check for a tilde indicating a doctrine
-        #     return self.doctrine()
-        # else:
-            return self.assignment() # test
+        if self.match(TokenType.PIPE): # check for a pipe token indicating a function
+            return self.function_()
+        elif self.match(TokenType.LBRACKET): # check for a left bracket token indicating an array
+            return self.array()
+        elif self.match(TokenType.TILDE): # check for a tilde indicating a doctrine
+            return self.doctrine()
+        else:
+            return self.assignment()
     
     # Create and return a function AST node
     def function_(self):
@@ -288,14 +288,13 @@ class Parser():
     
     # Create and return a call expression AST node (if there is one, otherwise return the output of primary)
     def call(self):
-        expression = self.primary() # test
-        # if self.peek(TokenType.IDENTIFIER):
-        #     # If the next token is an identifier, treat it as an AST_variable
-        #     identifier = self.consume(TokenType.IDENTIFIER, "Expect identifier.")
-        #     expression = AST_variable(identifier)  # Make it an AST_variable if it's an identifier
-        # else:
-        #     # Otherwise, process the primary expression (e.g., literals, parenthesized expressions)
-        #     return self.primary()
+        if self.peek(TokenType.IDENTIFIER):
+            # If the next token is an identifier, treat it as an AST_variable
+            identifier = self.consume(TokenType.IDENTIFIER, "Expect identifier.")
+            expression = AST_variable(identifier)  # Make it an AST_variable if it's an identifier
+        else:
+            # Otherwise, process the primary expression (e.g., literals, parenthesized expressions)
+            return self.primary()
 
         # Handle any calls
         while self.peek(TokenType.LPAREN, TokenType.DOT, TokenType.LBRACKET):
@@ -336,7 +335,6 @@ class Parser():
             expression = self.expression()
             self.consume(TokenType.RPAREN, "Expected right parenthesis after expression.")
             return AST_grouping(expression)
-        # Test
         elif self.match(TokenType.IDENTIFIER):
             return AST_variable(self.previous())
         elif self.match(TokenType.PIPE): # check for a pipe token indicating a function
